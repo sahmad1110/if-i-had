@@ -48,12 +48,13 @@ function journal(){
  const seen=state.places.includes(k+1),active=k===0||got('crossing')&&(k<4||got('platform'))
  return '<g id="pin'+(k+1)+'" '+(active?'class="pin" tabindex="0" role="button" aria-label="Visit '+rooms[k+1]+'"':'')+' transform="translate('+x+' '+y+')"><circle r="20" fill="'+(seen?col[k+1]:'#201a14')+'"/><circle r="16" stroke-width=".5"/><text stroke="none" fill="#fff1cb" text-anchor="middle" y="6" style="font:18px Display">'+(k===4&&!got('platform')?'?':k+1)+'</text><text text-anchor="middle" y="'+(k===4?-26:36)+'" font-size="11" stroke="none" fill="#fff1cb">'+(k===4&&!got('platform')?'Sealed':['Hamburg','Institute','Court','Bookshop','Baku'][k])+'</text></g>'
  }).join('')+'</g></svg>'
- show('Valida  /  Route map','Travel journal',diagram+hint(canSave?'Progress is saved in this browser.':'Storage is unavailable. Keep this tab open to retain progress.'),[
+ show('Valida H. /  Route map','Travel journal',diagram+hint(canSave?'Progress is saved in this browser.':'Storage is unavailable. Keep this tab open to retain progress.'),[
   got('crossing')&&['pocket','Coat pocket · '+left()+' / 4',pocket,true],
   ['help','Where do I go next?',guide],
   ...[1,2,3,4,5].filter(i=>i!==loc&&(got('crossing')||i===1)&&(i!==5||got('platform'))).map(i=>['jump'+i,'0'+i+'　'+rooms[i],go(i)]),
   got('seal')&&['platform','Platform Zero',go(6)],
-  ['inventory','Choices & endings',routes],['options','Sound, weather & restart',settings]
+  ['inventory','Choices & endings',routes],['options','Sound, weather & restart',settings],
+  ['journalReset','Reset all progress…',()=>confirmReset(journal)]
  ],'dark')
  for(let i=1;i<=5;i++){
   const pin=$('pin'+i)
@@ -90,7 +91,7 @@ function settings(){
  show('This device','Settings',p('The bookshop and apartment follow your local hour. Winter brings snow in automatic mode.')+weatherSelect(),[
   ['sound',state.sound?'Mute all sound':'Turn sound on',()=>{$('audio').click();settings()}],
   ['front','Go to the cover',()=>{dlg.close();intro()}],
-  ['reset','Start over…',()=>show('New journey','Start from Hamburg?',p('This clears the current choices, inventory and bookmarks in this browser. Discovered endings stay in your journal.'),[
+  ['reset','Start over (keep endings)…',()=>show('New journey','Start from Hamburg?',p('This clears the current choices, inventory and bookmarks in this browser. Discovered endings stay in your journal.'),[
    ['yes','Start a fresh story',()=>{const old=state;state={...structuredClone(initial),sound:old.sound,endings:old.endings,seen:true};save();travel(0)},true],['no','Keep my place',settings]
   ])],['journal','Back to map',journal]
  ],'dark')
@@ -257,7 +258,7 @@ function report(){
  tag('report')
  show('Caspian Institute　 /　 Restricted','The missing page',
  p('In this life you stayed in petrochemistry. Twelve years later, you run the night shift at the institute.')+
- slip('03 NOV　 /　 ARCHIVE 4<br>One original sheet missing from the bound register.<br>Last key issued to L. Aliyeva.<br>Release authorised by Valida.')+
+ slip('03 NOV　 /　 ARCHIVE 4<br>One original sheet missing from the bound register.<br>Last key issued to Leyla A.<br>Release authorised by Valida H.')+
  p('That’s your signature. From 07:15 to 08:15 you were giving a lecture across the harbour. Sixty people saw you.')+
  p('Leyla is the archive clerk. Security wants her suspended before the morning meeting.'),[
   ['read','Compare the statements',testimony,true],['viewCam','Check corridor camera',camera],done
@@ -439,7 +440,7 @@ function dog(){
  tag('ticket')
  show('Left luggage　 /　 One way','A ticket for two.',
  p('A folded train ticket is tied to his collar. He gives it up for half a biscuit.')+
- '<div class="classTicket"><div>03 NOV　·　07:40<b>Platform 0</b>Valida　/　Seat 3<br>Companion　1 dog</div><aside>NO RETURN</aside></div>'+
+ '<div class="classTicket"><div>03 NOV　·　07:40<b>Platform 0</b>Valida H.　/　Seat 3<br>Companion　1 dog</div><aside>NO RETURN</aside></div>'+
  p('On the back, in your handwriting, a line about the lift.')+pen('Earliest first. Ignore the floor numbers.'),
  [complete()?['lockNow','Try the fifth button',lock,true]:jam(true),['serve','Open the shop',customer],['rest','Let him sleep',dismiss]])
 }
@@ -625,7 +626,6 @@ async function souvenir(){
  const col='#a72b1f'
  line(state.grade+'/10',20,'96px Pen',col,-93)
  g.beginPath();g.ellipse(0,-10,162,72,-.05,0,6.12);g.strokeStyle=col;g.lineWidth=5;g.stroke();g.restore()
- line(names[state.final]+'   /   FOR VALIDA',1396,'28px Mono','#50391e')
  g.globalAlpha=.09;g.fillStyle=g.createPattern(grain,'repeat');g.fillRect(0,0,1080,1440)
  const url=c.toDataURL('image/jpeg',.94)
  show('End paper','', '<img id="page" alt="The graded homework from Sona" style="display:block;width:min(100%,36vh);margin:auto;rotate:-2deg;box-shadow:2px 5px 15px #0006"><a class="act primary" id="save" download="If-I-Had-Homework.jpg">Save the page ↓</a>'+hint('You can also press and hold the picture to save it.'),[['return','Back to your ending',ending]],'dark')

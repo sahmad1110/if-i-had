@@ -9,6 +9,7 @@ const iconPaths={
  map:'M2 5l7-2 6 3 7-2v15l-7 2-6-3-7 2zM9 3v15m6-12v15',
  off:'M2 9h5l5-5v16l-5-5H2ZM16 9l6 6m0-6-6 6',sound:'M2 9h5l5-5v16l-5-5H2ZM16 8q4 4 0 8m3-11q7 7 0 14',
  key:'M13 14a6 6 0 1 0-3-3l-8 8v3h4v-3h3v-2l4-3ZM17 7h.1',
+ restart:'M4 4v6h6M4 10a8.5 8.5 0 1 1 .5 6',
  tick:'M3 13l6 6L21 5'
 }
 function svg(id,w=21){return '<svg aria-hidden="true" width="'+w+'" height="'+w+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="'+iconPaths[id]+'"/></svg>'}
@@ -168,17 +169,36 @@ function plate(n){
  atmospheric()
 }
 const resetLabels=()=>{labelMode=false;view.classList.remove('reveal')}
+function confirmReset(cancel){
+ show('This browser','Reset all progress?',
+  p('This will erase all choices, items, bookmarks, grades and endings in this browser. Settings will return to their defaults. This cannot be undone.'),[
+   ['keepProgress','Cancel',cancel,true],
+   ['eraseProgress','Reset all progress',resetProgress]
+  ],'dark')
+}
+function resetProgress(){
+ try{
+  localStorage.removeItem(key)
+  canSave=true
+ }catch{canSave=false}
+ state=structuredClone(initial)
+ epoch++;dismissFn=null;dlg.close();resetLabels()
+ intro()
+ $('slide').focus({preventScroll:true})
+ toast(canSave?'Progress reset.':'Restarted here. Could not clear browser storage.',canSave?2200:5000)
+}
 function intro(){
  loc=-1;quiet=false;stage.classList.remove('zen');view.innerHTML='';panel.replaceChildren();plate(0)
  doors.classList.add('hand');doors.style.setProperty('--open','0%')
  const launch=$('cover')
- launch.innerHTML='<div class="opening" id="front"><div class="titles"><div class="kicker">For Valida</div><h1>If I Had…</h1><div class="orn"><i></i><b>✦</b><i></i></div></div><div class="openFoot"><button class="pull" id="slide"><span>‹</span>'+(state.seen?'Welcome back':'Slide to open')+'<span>›</span></button><div class="ear">'+(state.seen?'Your place is saved on this device':'Headphones recommended')+'</div></div></div>'
+ launch.innerHTML='<button type="button" id="coverReset">'+svg('restart',17)+'Reset</button><div class="opening" id="front"><div class="titles"><div class="kicker"></div><h1>If I Had…</h1><div class="orn"><i></i><b>✦</b><i></i></div></div><div class="openFoot"><button class="pull" id="slide"><span>‹</span>'+(state.seen?'Welcome back':'Slide to open')+'<span>›</span></button><div class="ear">'+(state.seen?'Your place is saved on this device':'Headphones recommended')+'</div></div></div>'
+ bind('coverReset',()=>{if(!busy)confirmReset(dismiss)})
  const front=$('front')
  let x=0
  const start=(dx,dy)=>{
   if(busy)return
   if(Math.abs(dx)>6&&Math.abs(dx)<29){move(0);return}
-  busy=true;wake();foley('door');front.style.opacity=0
+  busy=true;$('coverReset').hidden=true;wake();foley('door');front.style.opacity=0
   loc=0;draw();view.inert=true;doors.classList.remove('hand');doors.style.setProperty('--open','101%')
   delay(790).then(()=>{launch.innerHTML='';busy=false;view.inert=false;foley('bell');set({seen:true})})
  }
