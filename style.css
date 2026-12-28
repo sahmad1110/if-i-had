@@ -1,8 +1,8 @@
-@font-face{font-family:Display;src:url(assets/serif.ttf)}
-@font-face{font-family:Display;src:url(assets/italic.ttf);font-style:italic}
-@font-face{font-family:Pen;src:url(assets/hand.woff)}
-@font-face{font-family:Mono;src:url(assets/type.ttf)}
-@font-face{font-family:Sans;src:url(assets/sans.ttf);font-weight:200 800}
+@font-face{font-family:Display;src:url(assets/serif.ttf) format('truetype');font-display:swap}
+@font-face{font-family:Display;src:url(assets/italic.ttf) format('truetype');font-style:italic;font-display:swap}
+@font-face{font-family:Pen;src:url(assets/hand.woff) format('woff');font-display:swap}
+@font-face{font-family:Mono;src:url(assets/type.ttf) format('truetype');font-display:swap}
+@font-face{font-family:Sans;src:url(assets/sans.ttf) format('truetype');font-weight:200 800;font-display:swap}
 :root{--p:url(assets/passages.webp);--r:url(assets/rooms.webp);--s:url(assets/stills.webp);--iv:#fff1d5;--br:#f4cd8d;--ink:#231c15;--wine:#842e1c;--top:max(17px,env(safe-area-inset-top));--bt:max(17px,env(safe-area-inset-bottom));color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{background:#100e0b;color:var(--iv);margin:0;overflow:hidden;overscroll-behavior:none;font:500 16px/1.5 Sans,Arial,sans-serif}
